@@ -7,12 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
-      - run: sudo apt install opam
+      - run: sudo apt-get update && sudo apt-get install --yes opam
       - run: opam init --yes
-      - run: eval $(opam env --switch=default)
-      - run: opam repo add --yes --this-switch coq-released https://coq.inria.fr/opam/released
-      - run: opam repo add --yes --this-switch iris-dev https://gitlab.mpi-sws.org/iris/opam.git
-      - run: opam pin --yes -n coq-sail-stdpp https://github.com/rems-project/coq-sail.git#f319aad
-      - run: opam install --yes ./coq-cheri-capabilities.opam
-      - run: eval $(opam env)
-
+      - run: opam switch create --yes coq-cheri-capabilities 5.1.1
+      - run: opam repo add --yes --switch=coq-cheri-capabilities coq-released https://coq.inria.fr/opam/released
+      - run: opam repo add --yes --switch=coq-cheri-capabilities iris-dev https://gitlab.mpi-sws.org/iris/opam.git
+      - run: opam pin --yes -n --switch=coq-cheri-capabilities coq-sail-stdpp https://github.com/rems-project/coq-sail.git#f319aad
+      - run: opam install --yes --switch=coq-cheri-capabilities ./coq-cheri-capabilities.opam
+      - run: eval "$(opam env --switch=coq-cheri-capabilities)" && dune build
